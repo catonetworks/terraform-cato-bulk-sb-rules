@@ -7,7 +7,7 @@
 
 Bulk-manages the Cato **Socket Bypass (socketBypass)** policy from a single
 JSON export: sections and rules (flat policy - no sub-policies exist for this
-type), with ordering and publishing via `cato_bulk_sb_move_rule`.
+type), with ordering and publishing via `cato_bulk_socket_bypass_move_rule`.
 
 ## Usage
 
@@ -46,12 +46,12 @@ and `rules_in_sections[]`.
 |---|---|---|
 | `cato_socket_bypass_section.sections` | `section_name` | created `LAST_IN_POLICY`; ordered by the move resource |
 | `cato_socket_bypass_rule.rules` | rule name | placement: managed section -> `LAST_IN_SECTION`; sectionless -> `LAST_IN_POLICY` |
-| `cato_bulk_sb_move_rule.all_sb_rules` | - | orders sections (`section_index`) and rules (`index_in_section`) and **publishes** |
+| `cato_bulk_socket_bypass_move_rule.all_sb_rules` | - | orders sections (`section_index`) and rules (`index_in_section`) and **publishes** |
 | `cato_socket_bypass_policy.policy` | - | optional account-level enable/disable toggle (`policy_enabled` variable) |
 | `terraform_data.guard_empty_policy` | - | safety guard: fails `plan` if the JSON has 0 rules, unless `allow_empty_policy = true` |
 
 **Publishing:** the rule/section resources save to the draft policy only -
-`cato_bulk_sb_move_rule` is this stack's single publisher. The API also offers
+`cato_bulk_socket_bypass_move_rule` is this stack's single publisher. The API also offers
 `reorderPolicy` for this family; the sequential mover is used for parity
 with the other bulk stacks.
 
@@ -59,7 +59,7 @@ with the other bulk stacks.
 
 `rules_in_sections[]` is what actually drives ordering, not the position of
 entries in `sections[]`/`rules[]`. Each row's `section_index` (from the
-owning section) and `index_in_section` tell `cato_bulk_sb_move_rule` where to
+owning section) and `index_in_section` tell `cato_bulk_socket_bypass_move_rule` where to
 place that section and rule when it runs - and that same resource both
 applies the ordering and republishes the policy on every apply. Rows with
 `section_name: ""` have no managed section to order within, so they're
@@ -133,7 +133,7 @@ import {
 }
 ```
 
-`cato_bulk_sb_move_rule` is plan-time orchestration - it republishes the
+`cato_bulk_socket_bypass_move_rule` is plan-time orchestration - it republishes the
 whole policy on every apply and has no persisted object of its own to
 import, so it never appears in `migration.tf`. Same for the optional
 `cato_socket_bypass_policy` enable/disable toggle: it's a tenant-wide
@@ -147,7 +147,7 @@ singleton with no name/`for_each` to key an import block on.
 ```bash
 catocli import sb_rules_to_tf config_data/all_sb_rules_and_sections.json \
   --module-name module.sb_rules --auto-approve
-terraform plan   # expect: only cato_bulk_sb_move_rule to add
+terraform plan   # expect: only cato_bulk_socket_bypass_move_rule to add
 ```
 
 This mutates Terraform state immediately - there's no plan preview before
@@ -182,7 +182,7 @@ Management Application, you can restore to the last known good state:
    terraform apply
    ```
    This restores rules and sections to match your Terraform configuration
-   and republishes via `cato_bulk_sb_move_rule`.
+   and republishes via `cato_bulk_socket_bypass_move_rule`.
 2. **Alternatively, re-export and compare:**
    ```bash
    catocli export sb_rules --json-filename all_sb_rules_and_sections.json
@@ -213,7 +213,7 @@ output "sb_unordered_rules" {
 - **`deployment_summary`**: quick counts of managed sections/rules, useful for dashboards or drift checks.
 - **`section_ids`**: map of section name to id, for referencing sections from other modules or import blocks.
 - **`rule_ids`**: map of rule name to id, for referencing rules from other modules or import blocks.
-- **`unordered_rules`**: informational list of `rules_in_sections` rows excluded from `cato_bulk_sb_move_rule` - review these to confirm their creation-order placement is acceptable.
+- **`unordered_rules`**: informational list of `rules_in_sections` rows excluded from `cato_bulk_socket_bypass_move_rule` - review these to confirm their creation-order placement is acceptable.
 
 ## Known limitations
 
@@ -224,7 +224,7 @@ output "sb_unordered_rules" {
 - Run applies with `-parallelism=1` when several module instances share an
   account.
 - Only `cato_socket_bypass_rule`/`cato_socket_bypass_section` support
-  import; `cato_bulk_sb_move_rule` and the `cato_socket_bypass_policy`
+  import; `cato_bulk_socket_bypass_move_rule` and the `cato_socket_bypass_policy`
   toggle are outside the JSON-driven import flow (see above).
 
 <!-- BEGIN_TF_DOCS -->
@@ -250,7 +250,7 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [cato_bulk_sb_move_rule.all_sb_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_sb_move_rule) | resource |
+| [cato_bulk_socket_bypass_move_rule.all_sb_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_sb_move_rule) | resource |
 | [cato_socket_bypass_policy.policy](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/socket_bypass_policy) | resource |
 | [cato_socket_bypass_rule.rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/socket_bypass_rule) | resource |
 | [cato_socket_bypass_section.sections](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/socket_bypass_section) | resource |

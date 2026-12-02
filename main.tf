@@ -3,7 +3,7 @@
 # Bulk-manages the Cato Socket Bypass (socketBypass) policy from one JSON
 # export produced by `catocli export sb_rules`:
 #   sections[] / rules[] / rules_in_sections[] - flat policy, no sub-policies.
-# cato_bulk_sb_move_rule applies ordering and republishes.
+# cato_bulk_socket_bypass_move_rule applies ordering and republishes.
 # Rule fields: action (egress port + event), site scope, source/destination selectors (incl. vlan), simple/custom services, nested exceptions.
 
 locals {
@@ -248,7 +248,7 @@ resource "cato_socket_bypass_rule" "rules" {
 }
 
 # Ordering + republish on changes.
-resource "cato_bulk_sb_move_rule" "all_sb_rules" {
+resource "cato_bulk_socket_bypass_move_rule" "all_sb_rules" {
   depends_on = [cato_socket_bypass_section.sections, cato_socket_bypass_rule.rules]
 
   section_data = local.move_section_data
